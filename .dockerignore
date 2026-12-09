@@ -1,5 +1,6 @@
 .git
 .github
+.local
 node_modules
 coverage
 logs

@@ -12,7 +12,7 @@
 
 ## Deployment (Docker Compose)
 
-The repo ships with a `docker-compose.yml` that runs the full stack on any host with Docker:
+The repo ships with a `compose.yaml` that runs the full stack on any host with Docker:
 
 -   **postgres** — PostgreSQL 16 with a persistent volume; `db/init.sql` creates the schema on first start
 -   **bot** — the Discord bot (`node bot/index.js`)
@@ -26,6 +26,8 @@ docker compose up -d --build
 ```
 
 The bot and API read `DATABASE_URL` (assembled by compose to point at the `postgres` service), so no further wiring is needed. Logs: `docker compose logs -f bot api`.
+
+The bot receives slash commands through the Discord Gateway. Leave the beta application's **Interactions Endpoint URL** empty in the Discord Developer Portal when testing with a local bot.
 
 To (re)register slash commands, run the one-off script inside the image:
 

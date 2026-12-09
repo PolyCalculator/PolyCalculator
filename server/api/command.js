@@ -40,6 +40,8 @@ router.get('/:commandName', async (req, res) => {
         commands.get(commandName) ||
         commands.find((cmd) => cmd.aliases && cmd.aliases.includes(commandName))
 
+    if (!command) return res.status(404).send({ error: 'Unknown command' })
+
     const replyData = {
         content: [],
         deleteContent: false,

@@ -16,7 +16,7 @@ test.*
 *.cpp
 test/**
 **/__pycache__/
-*.local.*
+*.local*
 
 # Runtime data
 pids

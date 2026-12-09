@@ -130,6 +130,8 @@ bot.on('interactionCreate', async (interaction) => {
     }
 
     try {
+        if (interaction.commandName === 'o') await interaction.deferReply()
+
         replyData = await commandInteraction.execute(
             interaction,
             replyData,
@@ -140,13 +142,14 @@ bot.on('interactionCreate', async (interaction) => {
 
         const options = {
             embeds: [embed],
-            fetchReply: true,
         }
 
         if (replyData.content.length !== 0)
             options.content = replyData.content.map((x) => x[0]).join('\n')
 
-        const interactionResponse = await interaction.reply(options)
+        const interactionResponse = interaction.deferred
+            ? await interaction.editReply(options)
+            : await interaction.reply({ ...options, fetchReply: true })
 
         dbData.url = interactionResponse.url
         interactionResponse.react('🗑️').then().catch(console.error)
@@ -159,9 +162,14 @@ bot.on('interactionCreate', async (interaction) => {
         milestoneMsg(interaction, db, newsChannel)
     } catch (error) {
         console.error(error)
-        await interaction.reply(
-            `${error.message ? `${error.message}: ${error.name}` : error}`,
-        ) //{ content: 'There was an error while executing this command!'/*, ephemeral: true */ });
+        if (interaction.replied) return
+
+        const content =
+            error instanceof Error
+                ? `${error.message}: ${error.name}`
+                : String(error)
+        if (interaction.deferred) await interaction.editReply(content)
+        else await interaction.reply(content)
     }
 })
 
