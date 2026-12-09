@@ -1,5 +1,5 @@
 require('dotenv').config()
-const { Client, Collection } = require('discord.js')
+const { Client, Collection, Constants } = require('discord.js')
 const bot = new Client({
     partials: ['MESSAGE', 'CHANNEL', 'REACTION'],
     intents: ['GUILDS', 'GUILD_MESSAGES', 'GUILD_MESSAGE_REACTIONS'],
@@ -54,13 +54,17 @@ bot.once('ready', () => {
     let toggle = true
 
     setInterval(function () {
-        if (toggle) {
-            bot.user.setActivity('/units', { type: 'PLAYING' })
-            toggle = false
-        } else {
-            bot.user.setActivity('/help c', { type: 'PLAYING' })
-            toggle = true
-        }
+        // discord.js broadcasts activity updates to every shard, including reconnecting ones.
+        const hasUnavailableShard = bot.ws.shards.some(
+            ({ connection, status }) =>
+                status !== Constants.Status.READY ||
+                !connection ||
+                connection.readyState !== connection.OPEN,
+        )
+        if (hasUnavailableShard) return
+
+        bot.user.setActivity(toggle ? '/units' : '/help c', { type: 'PLAYING' })
+        toggle = !toggle
     }, 10000)
 
     // eslint-disable-next-line no-console
