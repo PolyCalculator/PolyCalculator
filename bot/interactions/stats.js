@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('@discordjs/builders')
+const { SlashCommandBuilder } = require('discord.js')
 const stats = require('../commands/stats')
 
 module.exports = {
@@ -14,9 +14,7 @@ module.exports = {
                 ),
         ),
     async execute(interaction, replyData, dbData) {
-        const input = interaction.options.get('user')
-            ? interaction.options.get('user')
-            : interaction.member
+        const input = interaction.options.getUser('user') ?? interaction.user
 
         dbData.arg = input
         dbData.content = `${interaction.commandName} ${input}`

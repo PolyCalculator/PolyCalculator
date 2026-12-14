@@ -1,4 +1,4 @@
-require('dotenv').config()
+require('dotenv').config({ quiet: true })
 const { Pool } = require('pg')
 
 const connectionString = process.env.DATABASE_URL

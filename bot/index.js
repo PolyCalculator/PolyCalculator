@@ -1,8 +1,21 @@
-require('dotenv').config()
-const { Client, Collection, Constants } = require('discord.js')
+require('dotenv').config({ quiet: true })
+const {
+    ActivityType,
+    Client,
+    Collection,
+    Events,
+    GatewayIntentBits,
+    Partials,
+    PermissionFlagsBits,
+    Status,
+} = require('discord.js')
 const bot = new Client({
-    partials: ['MESSAGE', 'CHANNEL', 'REACTION'],
-    intents: ['GUILDS', 'GUILD_MESSAGES', 'GUILD_MESSAGE_REACTIONS'],
+    partials: [Partials.Message, Partials.Channel, Partials.Reaction],
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.GuildMessageReactions,
+    ],
 })
 const fs = require('fs')
 const {
@@ -45,7 +58,7 @@ const dbServers = require('./util/dbServers')
 //       EVENT ON LOGIN
 //
 // --------------------------------------
-bot.once('ready', () => {
+bot.once(Events.ClientReady, () => {
     calcServer = bot.guilds.cache.get('581872879386492929')
     newsChannel = calcServer.channels.cache.get('654168953643466752')
     logChannel = calcServer.channels.cache.get('648688924155314176')
@@ -56,14 +69,13 @@ bot.once('ready', () => {
     setInterval(function () {
         // discord.js broadcasts activity updates to every shard, including reconnecting ones.
         const hasUnavailableShard = bot.ws.shards.some(
-            ({ connection, status }) =>
-                status !== Constants.Status.READY ||
-                !connection ||
-                connection.readyState !== connection.OPEN,
+            ({ status }) => status !== Status.Ready,
         )
         if (hasUnavailableShard) return
 
-        bot.user.setActivity(toggle ? '/units' : '/help c', { type: 'PLAYING' })
+        bot.user.setActivity(toggle ? '/units' : '/help c', {
+            type: ActivityType.Playing,
+        })
         toggle = !toggle
     }, 10000)
 
@@ -76,10 +88,10 @@ bot.once('ready', () => {
 //      EVENT ON SLASH
 //
 // --------------------------------------
-bot.on('interactionCreate', async (interaction) => {
-    if (!interaction.isCommand()) return
+bot.on(Events.InteractionCreate, async (interaction) => {
+    if (!interaction.isChatInputCommand()) return
 
-    if (interaction.channel.type === 'dm') {
+    if (!interaction.inGuild()) {
         const logMsg = []
         logMsg.push(`DM from ${interaction.user}(${interaction.user.username})`)
         logMsg.push('<@217385992837922819>')
@@ -89,7 +101,7 @@ bot.on('interactionCreate', async (interaction) => {
                 "I do not support DM commands.\nYou can go into any server I'm in and do `/help c` for help with my most common command.\nFor more meta discussions, you can find the PolyCalculator server with `/links` in any of those servers!",
             )
             .catch(console.error)
-        return logChannel.send(logMsg).catch(console.error)
+        return logChannel.send(logMsg.join('\n')).catch(console.error)
     }
 
     const commandInteraction = bot.interactions.get(interaction.commandName)
@@ -153,7 +165,8 @@ bot.on('interactionCreate', async (interaction) => {
 
         const interactionResponse = interaction.deferred
             ? await interaction.editReply(options)
-            : await interaction.reply({ ...options, fetchReply: true })
+            : (await interaction.reply({ ...options, withResponse: true }))
+                  .resource.message
 
         dbData.url = interactionResponse.url
         interactionResponse.react('🗑️').then().catch(console.error)
@@ -177,7 +190,7 @@ bot.on('interactionCreate', async (interaction) => {
     }
 })
 
-bot.on('messageReactionAdd', async (reaction, user) => {
+bot.on(Events.MessageReactionAdd, async (reaction, user) => {
     try {
         if (reaction.message.partial) await reaction.message.fetch()
 
@@ -208,12 +221,14 @@ bot.on('messageReactionAdd', async (reaction, user) => {
                 await reaction.message.channel.messages.fetch(initialMessageId)
             if (triggerMessage) triggerMessage.delete()
         }
-        isUserRemoved = true && userId === user.id
+        isUserRemoved = userId === user.id
 
         const memberRemoving = await reaction.message.guild.members.fetch(
             user.id,
         )
-        const canDelete = memberRemoving.permissions.has('MANAGE_MESSAGES')
+        const canDelete = memberRemoving.permissions.has(
+            PermissionFlagsBits.ManageMessages,
+        )
 
         if (isUserRemoved || user.id === '217385992837922819' || canDelete)
             await reaction.message.delete()
@@ -231,7 +246,7 @@ bot.on('messageReactionAdd', async (reaction, user) => {
 //     EVENT ON NEW GUILD JOIN
 //
 // --------------------------------------
-bot.on('guildCreate', (guild) => {
+bot.on(Events.GuildCreate, (guild) => {
     dbServers
         .addNewServer(guild.id, guild.name)
         .then((logMsg) => {
@@ -254,7 +269,7 @@ bot.on('guildCreate', (guild) => {
 //      EVENT ON REMOVE GUILD JOIN
 //
 // --------------------------------------
-bot.on('guildDelete', (guild) => {
+bot.on(Events.GuildDelete, (guild) => {
     dbServers
         .removeServer(guild.id, guild.name)
         .then((logMsg) => {

@@ -1,4 +1,4 @@
-const { MessageEmbed, Collection } = require('discord.js')
+const { EmbedBuilder, Collection } = require('discord.js')
 
 function Round(n) {
     const num = (n / 10n) * 10n
@@ -23,19 +23,21 @@ module.exports.defenderCalc = function (aforce, totaldam, defender) {
 }
 
 module.exports.buildEmbed = function (data) {
-    const embed = new MessageEmbed().setColor('#ff0066')
+    const embed = new EmbedBuilder().setColor('#ff0066')
 
     if (data.discord) {
         if (data.discord.title) embed.setTitle(data.discord.title)
         if (data.discord.description)
             embed.setDescription(data.discord.description)
-        else embed.setDescription('')
         if (data.discord.fields)
-            data.discord.fields.forEach((el) => {
-                if (Array.isArray(el.value))
-                    embed.addField(el.name, el.value.join('\n'))
-                else embed.addField(el.name, el.value)
-            })
+            embed.addFields(
+                data.discord.fields.map((el) => ({
+                    name: el.name,
+                    value: Array.isArray(el.value)
+                        ? el.value.join('\n')
+                        : String(el.value),
+                })),
+            )
     }
     return embed
 }

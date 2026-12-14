@@ -189,38 +189,32 @@ function combat(attacker, defender, solution) {
 
     // Total attacker damage = tentacles + retaliation (if any)
     let attdiff = tentacleDmg
-    let hpattacker
     if (attacker.exploding || attacker.name === 'Segment') {
         // Exploding units always die, even if they deliver the killing blow
         attdiff = attacker.currenthp
         solution.attackerCasualties = solution.attackerCasualties + 1
         if (solution.defenderHP <= 0) solution.defenderHP = 0
     } else if (solution.defenderHP <= 0) {
-        hpattacker = effectiveHp
         solution.defenderHP = 0
     } else if (defender.tentacles && !attacker.noTentacles && !attacker.range) {
         // Tentacles replaces normal retaliation
-        hpattacker = effectiveHp
     } else if (
         attacker.forceRetaliation === false ||
         defender.retaliation === false
     ) {
-        hpattacker = effectiveHp
+        // No retaliation
     } else if (
         attacker.range === true &&
         defender.range === false &&
         attacker.forceRetaliation !== true
     ) {
-        hpattacker = effectiveHp
+        // Ranged attack on a melee defender: no retaliation
     } else {
         const retDmg = Number(defenderCalc(dforce, totaldam, defender))
         attdiff = tentacleDmg + retDmg
         attacker.attdiff = attdiff
-        hpattacker = attacker.currenthp - attdiff
-        if (hpattacker <= 0) {
-            hpattacker = 0
+        if (attacker.currenthp - attdiff <= 0)
             solution.attackerCasualties = solution.attackerCasualties + 1
-        }
     }
 
     if (attacker.currenthp - attdiff < 1) {

@@ -14,9 +14,8 @@
 
 The repo ships with a `compose.yaml` that runs the full stack on any host with Docker:
 
--   **postgres** — PostgreSQL 16 with a persistent volume; `db/init.sql` creates the schema on first start
--   **bot** — the Discord bot (`node bot/index.js`)
--   **api** — the stats API + web frontend (`node server/index.js`), published on `API_PORT` (default 3333)
+- **postgres** — PostgreSQL 16 with a persistent volume; `db/init.sql` creates the schema on first start
+- **bot** — the Discord bot (`node bot/index.js`)
 
 ### First-time setup
 
@@ -25,7 +24,7 @@ cp .env.example .env   # then fill in TOKEN and POSTGRES_PASSWORD
 docker compose up -d --build
 ```
 
-The bot and API read `DATABASE_URL` (assembled by compose to point at the `postgres` service), so no further wiring is needed. Logs: `docker compose logs -f bot api`.
+The bot reads `DATABASE_URL` (assembled by compose to point at the `postgres` service), so no further wiring is needed. Logs: `docker compose logs -f bot`.
 
 The bot receives slash commands through the Discord Gateway. Leave the beta application's **Interactions Endpoint URL** empty in the Discord Developer Portal when testing with a local bot.
 

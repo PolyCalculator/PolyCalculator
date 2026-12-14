@@ -187,7 +187,6 @@ module.exports = {
 
         return unit
     },
-    // eslint-disable-next-line no-unused-vars
     getBothUnitsArray: function (args) {
         if (args.includes(',')) return args.split(',')
         else throw 'You need an attacker and a defender separated using `,`'
