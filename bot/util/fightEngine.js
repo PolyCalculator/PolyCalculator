@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 const deadText = require('./deadtexts')
-const { attackerCalc, defenderCalc } = require('./util')
+const { attackDamage, defenderCalc } = require('./util')
 const {
     generateArraySequences,
     generateSequences,
@@ -396,7 +396,7 @@ module.exports.bulk = function (attacker, defender, replyData) {
         (defender.iDef() * defender.iCurrentHp() * 100n) / defender.iMaxHp()
 
     let totaldam = aforce + dforce
-    let defdiff = Number(attackerCalc(aforce, totaldam, attacker))
+    let defdiff = attackDamage(aforce, totaldam, attacker)
 
     const defenderBonusLabel = getDefenderBonusLabel(defender)
 
@@ -415,7 +415,7 @@ module.exports.bulk = function (attacker, defender, replyData) {
             (defender.iDef() * BigInt(hpdefender * 10) * 100n) /
             defender.iMaxHp()
         totaldam = aforce + dforce
-        defdiff = Number(attackerCalc(aforce, totaldam, attacker))
+        defdiff = attackDamage(aforce, totaldam, attacker)
 
         if (
             attacker.poisonattack ||
@@ -481,7 +481,7 @@ module.exports.provideDefHP = function (attacker, defender, replyData) {
             (attacker.iAtt() * BigInt(attacker.currenthp * 10) * 100n) /
             attacker.iMaxHp()
         totaldam = aforce + dforce
-        const defdiff = Number(attackerCalc(aforce, totaldam, attacker))
+        const defdiff = attackDamage(aforce, totaldam, attacker)
 
         if (defender.currenthp - defdiff <= 0) break
     }
@@ -548,7 +548,7 @@ module.exports.provideAttHP = function (attacker, defender, replyData) {
             (defender.iDef() * BigInt(defender.currenthp * 10) * 100n) /
             defender.iMaxHp()
         totaldam = aforce + dforce
-        const defdiff = Number(attackerCalc(aforce, totaldam, attacker))
+        const defdiff = attackDamage(aforce, totaldam, attacker)
 
         if (defender.currenthp - defdiff <= 0) break
     }

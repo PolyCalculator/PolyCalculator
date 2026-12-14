@@ -44,3 +44,10 @@ test('/b attackers: cl defender: wa — cloak infiltration warning', () => {
     expect(reply.content[0][0]).toContain('infiltrating a city')
     expect(reply.outcome.response).toBe(2)
 })
+
+// Splash damage is halved in combat(); .b must agree with .c
+test('/b wa bo s, wa (splash halves damage)', () => {
+    const reply = replyData()
+    execute({}, 'wa bo s, wa', reply, {})
+    expect(reply.outcome.response).toBe(3)
+})

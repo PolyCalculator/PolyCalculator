@@ -1,5 +1,5 @@
 const { poison, freeze, convert } = require('./util')
-const { attackerCalc, defenderCalc } = require('./util')
+const { attackerCalc, attackDamage, defenderCalc } = require('./util')
 
 module.exports.generateArraySequences = function (length) {
     const array = []
@@ -178,11 +178,7 @@ function combat(attacker, defender, solution) {
         defender.iMaxHp()
 
     const totaldam = aforce + dforce
-    let defdiff = Number(attackerCalc(aforce, totaldam, attacker))
-    if (attacker.splash || attacker.exploding || attacker.splashNow) {
-        // The game halves splash/explosion damage and floors the result
-        defdiff = Math.floor(defdiff / 2)
-    }
+    const defdiff = attackDamage(aforce, totaldam, attacker)
 
     solution.hpDealt.push(defdiff)
     solution.defenderHP = solution.defenderHP - defdiff
