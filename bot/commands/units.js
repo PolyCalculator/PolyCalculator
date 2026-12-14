@@ -13,7 +13,7 @@ module.exports = {
         return `${prefix}units`
     },
     category: 'Main',
-    permsAllowed: ['VIEW_CHANNEL'],
+    permsAllowed: ['ViewChannel'],
     usersAllowed: ['217385992837922819'],
     // eslint-disable-next-line no-unused-vars
     execute: function (message, argsStr, replyData, dbData) {
@@ -187,7 +187,6 @@ module.exports = {
 
         return unit
     },
-    // eslint-disable-next-line no-unused-vars
     getBothUnitsArray: function (args) {
         if (args.includes(',')) return args.split(',')
         else throw 'You need an attacker and a defender separated using `,`'

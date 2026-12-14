@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
-require('dotenv').config()
-const { REST } = require('@discordjs/rest')
-const { Routes } = require('discord-api-types/v9')
+require('dotenv').config({ quiet: true })
+const { REST, Routes } = require('discord.js')
 const { CLIENTID, TOKEN, GUILDID, PRODCLIENTID, PRODTOKEN } = process.env
 const fs = require('fs')
 
@@ -20,7 +19,7 @@ for (const file of commandFiles) {
 
 if (process.env.NODE_ENV === 'prod') {
     console.log('[PROD] Started refreshing application (/) commands.')
-    const rest = new REST({ version: '9' }).setToken(PRODTOKEN)
+    const rest = new REST({ version: '10' }).setToken(PRODTOKEN)
     ;(async () => {
         try {
             console.log(commands)
@@ -36,7 +35,7 @@ if (process.env.NODE_ENV === 'prod') {
     })()
 } else {
     console.log('[DEV] Started refreshing application (/) commands.')
-    const rest = new REST({ version: '9' }).setToken(TOKEN)
+    const rest = new REST({ version: '10' }).setToken(TOKEN)
     ;(async () => {
         const body = commands
         // const body = []

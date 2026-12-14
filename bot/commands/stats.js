@@ -12,7 +12,7 @@ module.exports = {
         return `${prefix}stats [@ping]`
     },
     category: 'Other',
-    permsAllowed: ['VIEW_CHANNEL'],
+    permsAllowed: ['ViewChannel'],
     usersAllowed: ['217385992837922819'],
     execute: async function (message, user, replyData /*, dbData*/) {
         try {

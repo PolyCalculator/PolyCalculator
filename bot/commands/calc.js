@@ -13,7 +13,7 @@ module.exports = {
     },
     category: 'Main',
     // category: 'Paid',
-    permsAllowed: ['VIEW_CHANNEL'],
+    permsAllowed: ['ViewChannel'],
     usersAllowed: ['217385992837922819'],
     execute: async function (message, argsStr, replyData, dbData) {
         if (argsStr.length === 0 || argsStr.includes('help')) {

@@ -13,7 +13,7 @@ module.exports = {
         return `${prefix}b warrior, defender d`
     },
     category: 'Advanced',
-    permsAllowed: ['VIEW_CHANNEL'],
+    permsAllowed: ['ViewChannel'],
     usersAllowed: ['217385992837922819'],
     execute: function (message, argsStr, replyData, dbData) {
         if (argsStr.length === 0 || argsStr.includes('help')) {

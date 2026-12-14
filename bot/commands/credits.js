@@ -9,7 +9,7 @@ module.exports = {
         return `${prefix}credits`
     },
     category: 'Other',
-    permsAllowed: ['VIEW_CHANNEL'],
+    permsAllowed: ['ViewChannel'],
     usersAllowed: ['217385992837922819'],
     execute: function (message, argsStr, replyData /*, dbData*/) {
         replyData.discord.title = '**PolyCalculator bot credits!**'

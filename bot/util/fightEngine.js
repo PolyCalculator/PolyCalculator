@@ -466,8 +466,7 @@ module.exports.bulk = function (attacker, defender, replyData) {
 module.exports.provideDefHP = function (attacker, defender, replyData) {
     warnInfiltrateOnly([attacker], replyData)
 
-    let aforce =
-        (attacker.iAtt() * attacker.iCurrentHp() * 100n) / attacker.iMaxHp()
+    let aforce
     const dforce =
         (defender.iDef() * defender.iCurrentHp() * 100n) / defender.iMaxHp()
 
@@ -536,8 +535,7 @@ module.exports.provideAttHP = function (attacker, defender, replyData) {
 
     const aforce =
         (attacker.iAtt() * attacker.iCurrentHp() * 100n) / attacker.iMaxHp()
-    let dforce =
-        (defender.iDef() * defender.iCurrentHp() * 100n) / defender.iMaxHp()
+    let dforce
     let totaldam
 
     if (attacker.att <= 0)
@@ -545,12 +543,12 @@ module.exports.provideAttHP = function (attacker, defender, replyData) {
 
     defender.currenthp = defender.maxhp
 
-    for (let defdiff = 0; defender.currenthp > 0; defender.currenthp--) {
+    for (; defender.currenthp > 0; defender.currenthp--) {
         dforce =
             (defender.iDef() * BigInt(defender.currenthp * 10) * 100n) /
             defender.iMaxHp()
         totaldam = aforce + dforce
-        defdiff = Number(attackerCalc(aforce, totaldam, attacker))
+        const defdiff = Number(attackerCalc(aforce, totaldam, attacker))
 
         if (defender.currenthp - defdiff <= 0) break
     }
