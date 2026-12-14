@@ -35,3 +35,40 @@ test('/e gi 32, de w ?', () => {
         },
     })
 })
+
+// Splash and explosion damage is halved in combat(); .e must agree with .c
+test('/e wa bo s 10, wa ? (splash halves damage)', () => {
+    const reply = replyData()
+    execute({}, 'wa bo s 10, wa ?', reply, {})
+    expect(reply.discord.fields).toEqual([
+        { name: '**Warrior**:', value: 'Max: 5hp' },
+    ])
+    expect(reply.outcome.response).toBe(5)
+})
+
+test('/e wa bo s ?, wa 8 (splash cannot kill)', () => {
+    const reply = replyData()
+    execute({}, 'wa bo s ?, wa 8', reply, {})
+    expect(reply.discord.title).toBe(
+        'A full hp Warrior Bomber 💦 cannot kill a 8hp Warrior.',
+    )
+    expect(reply.discord.fields).toEqual([])
+})
+
+test('/e wa bo s ?, wa 4 (splash)', () => {
+    const reply = replyData()
+    execute({}, 'wa bo s ?, wa 4', reply, {})
+    expect(reply.outcome.response).toBe(4)
+})
+
+test('/e do x, wa ? (explosion halves damage)', () => {
+    const reply = replyData()
+    execute({}, 'do x, wa ?', reply, {})
+    expect(reply.outcome.response).toBe(6)
+})
+
+test('/e do x ?, wa 4 (explosion)', () => {
+    const reply = replyData()
+    execute({}, 'do x ?, wa 4', reply, {})
+    expect(reply.outcome.response).toBe(5)
+})

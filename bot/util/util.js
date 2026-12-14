@@ -13,6 +13,16 @@ module.exports.attackerCalc = function (aforce, totaldam, attacker) {
     return Round((aforce * attacker.iAtt() * 450n) / (1000n * totaldam)) / 10n
 }
 
+// Damage dealt by the attacker, including the game's halving (floored) of
+// splash and explosion damage. Use this instead of attackerCalc directly so
+// .c/.o, .e and .b stay consistent.
+module.exports.attackDamage = function (aforce, totaldam, attacker) {
+    const dmg = Number(module.exports.attackerCalc(aforce, totaldam, attacker))
+    if (attacker.splash || attacker.exploding || attacker.splashNow)
+        return Math.floor(dmg / 2)
+    return dmg
+}
+
 module.exports.defenderCalc = function (aforce, totaldam, defender) {
     return (
         Round(
