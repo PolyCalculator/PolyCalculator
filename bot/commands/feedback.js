@@ -11,7 +11,7 @@ module.exports = {
         return `${prefix}feedback`
     },
     category: 'Other',
-    permsAllowed: ['VIEW_CHANNEL'],
+    permsAllowed: ['ViewChannel'],
     usersAllowed: ['217385992837922819'],
     // eslint-disable-next-line no-unused-vars
     execute: function (message, argsStr, replyData, dbData) {

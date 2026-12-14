@@ -9,7 +9,7 @@ module.exports = {
         return `${prefix}help {command}`
     },
     category: 'hidden',
-    permsAllowed: ['VIEW_CHANNEL'],
+    permsAllowed: ['ViewChannel'],
     usersAllowed: ['217385992837922819'],
     execute: function (message, argsStr, replyData /*, dbData*/) {
         const { commands } = message.client
@@ -26,7 +26,7 @@ module.exports = {
             doesntHavePerms = !(
                 command.permsAllowed.some((x) =>
                     message.member.permissions.has(x),
-                ) || command.usersAllowed.some((x) => x === message.author.id)
+                ) || command.usersAllowed.some((x) => x === message.user.id)
             )
 
         if (doesntHavePerms)
