@@ -30,3 +30,54 @@ jobs:
 
             - name: Run tests
               run: npm test -- --shard=${{ matrix.shard }}/4
+
+    deploy:
+        needs: build
+        if: github.event_name == 'push'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Deploy stack with Komodo
+              env:
+                  KOMODO_URL: ${{ secrets.KOMODO_URL }}
+                  KOMODO_API_KEY: ${{ secrets.KOMODO_API_KEY }}
+                  KOMODO_API_SECRET: ${{ secrets.KOMODO_API_SECRET }}
+                  KOMODO_STACK: ${{ vars.KOMODO_STACK }}
+              run: |
+                  set -euo pipefail
+                  : "${KOMODO_URL:?KOMODO_URL secret is not set}"
+                  : "${KOMODO_API_KEY:?KOMODO_API_KEY secret is not set}"
+                  : "${KOMODO_API_SECRET:?KOMODO_API_SECRET secret is not set}"
+                  : "${KOMODO_STACK:?KOMODO_STACK variable is not set}"
+
+                  komodo() {
+                      curl --silent --show-error --fail-with-body \
+                          -X POST "${KOMODO_URL%/}/$1" \
+                          -H 'Content-Type: application/json' \
+                          -H "X-Api-Key: ${KOMODO_API_KEY}" \
+                          -H "X-Api-Secret: ${KOMODO_API_SECRET}" \
+                          -d "$2"
+                  }
+
+                  # Start the deploy. Komodo returns an Update that tracks its progress.
+                  update=$(komodo execute "$(jq -nc --arg s "$KOMODO_STACK" \
+                      '{type: "DeployStack", params: {stack: $s}}')")
+                  id=$(jq -r '._id."$oid"? // ._id? // .id? // empty' <<<"$update")
+                  if [ -z "$id" ]; then
+                      echo "Unexpected response from Komodo:"; echo "$update"; exit 1
+                  fi
+                  echo "Deploying stack '$KOMODO_STACK' (update $id)"
+
+                  # Poll until the deploy finishes (up to 10 minutes).
+                  for _ in $(seq 1 120); do
+                      update=$(komodo read "$(jq -nc --arg id "$id" \
+                          '{type: "GetUpdate", params: {id: $id}}')")
+                      if [ "$(jq -r '.status' <<<"$update")" = "Complete" ]; then
+                          jq -r '.logs[]? | "== \(.stage) ==\n\(.stdout)\(.stderr)"' <<<"$update"
+                          if [ "$(jq -r '.success' <<<"$update")" = "true" ]; then
+                              echo "Deploy succeeded"; exit 0
+                          fi
+                          echo "Deploy failed"; exit 1
+                      fi
+                      sleep 5
+                  done
+                  echo "Timed out waiting for the deploy to finish"; exit 1
