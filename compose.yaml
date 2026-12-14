@@ -23,6 +23,10 @@ services:
 
     bot:
         build: .
+        # Rebuild on every `up`, otherwise Compose keeps running the old image
+        # after a code change. Unchanged code hits the build cache and the
+        # container is left running.
+        pull_policy: build
         command: ['node', 'bot/index.js']
         restart: unless-stopped
         depends_on:
