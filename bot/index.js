@@ -161,9 +161,16 @@ bot.on('interactionCreate', async (interaction) => {
 
         logInteraction(interaction, logChannel, interactionResponse)
 
-        saveStats(dbData, db)
-
-        milestoneMsg(interaction, db, newsChannel)
+        // Wait for the stats row to be saved before counting, otherwise the
+        // COUNT can miss this row and skip (or misreport) a milestone.
+        // Errors are logged here so a DB failure doesn't reach the reply
+        // error handler below.
+        try {
+            await saveStats(dbData, db)
+            await milestoneMsg(interaction, db, newsChannel)
+        } catch (statsError) {
+            console.error(statsError)
+        }
     } catch (error) {
         console.error(error)
         if (interaction.replied) return

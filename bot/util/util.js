@@ -91,7 +91,7 @@ module.exports.saveStats = function (data, db) {
         data.isSlash,
         date.toISOString(),
     ]
-    db.query(sql, values)
+    return db.query(sql, values)
 }
 
 module.exports.logInteraction = function (
@@ -123,8 +123,8 @@ module.exports.milestoneMsg = async function (message, db, newsChannel) {
     rows = rows[0]
     rows.triggers = parseInt(rows.triggers)
 
-    if (rows.triggers % 25000 === 0)
-        newsChannel.send(
+    if (rows.triggers > 0 && rows.triggers % 25000 === 0)
+        await newsChannel.send(
             `<:yay:585534167274618997>:tada: Thanks to ${message.user} (${message.user.username}), we reached ${rows.triggers} uses! :tada:<:yay:585534167274618997>`,
         )
 }
